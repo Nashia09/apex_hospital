@@ -17,6 +17,24 @@ $patient_genotype = $data['genotype'];
 $patient_nin = $data['nin'];
 
 
+// check if email exists
+$check_email = "Select * from patients where Email = ?";
+$stmt = $conn->prepare($check_email);
+$stmt->bind_param("s", $patient_email);
+$stmt->execute();
+$result = $stmt->get_result();
+if($result->num_rows > 0){
+    http_response_code(409);
+    echo json_encode([
+        "success"=>false,
+        "message"=>"Email already exists"
+    ]);
+    exit();
+}
+
+
+
+
 // sql statement
 
 $sql = "INSERT INTO patients(Name,Email,Phone,Address,
